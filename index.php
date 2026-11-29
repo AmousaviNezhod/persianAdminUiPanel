@@ -1,5 +1,9 @@
 <?php
 session_start();
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
 require __DIR__ . '/includes/products.php';
 $categories = mysqli_query($conn, "SELECT * FROM categories ORDER BY id");
 $features = mysqli_query($conn, "SELECT * FROM features ORDER BY id");

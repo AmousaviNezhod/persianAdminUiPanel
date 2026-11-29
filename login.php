@@ -1,22 +1,25 @@
 <?php
 session_start();
 include 'includes/db.php';
+if (isset($_SESSION['user_id'])) {
+    header('Location: index.php');
+    exit;
+}
 $username = '';
 $error = '';
 if (isset($_POST['username'])) {
     $username = $_POST['username'];
     $password = $_POST['password'];
-    $user = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM users WHERE username = '$username' AND password = '$password'"));
-    if ($user) {
+    $user = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM users WHERE username = '$username'"));
+    if ($user && $user['password'] == $password) {
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user_name'] = $user['name'];
         $_SESSION['user_username'] = $user['username'];
         $_SESSION['user_image'] = $user['image'];
         header('Location: index.php');
         exit;
-    } else {
-        $error = 'نام کاربری یا رمز عبور اشتباه است.';
     }
+    $error = 'نام کاربری یا رمز عبور اشتباه است.';
 }
 ?>
 <!doctype html>

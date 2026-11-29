@@ -1,5 +1,9 @@
 <?php
 session_start();
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
 include 'includes/db.php';
 $product_id = $_GET['id'] ?? '';
 $product = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM products WHERE slug = '$product_id'"));
