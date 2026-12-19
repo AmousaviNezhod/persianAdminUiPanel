@@ -114,5 +114,15 @@ button,input,select,textarea{font:inherit}
 .admin-order-items b{font-weight:500;color:var(--text);white-space:nowrap}
 .admin-status-form{display:flex;gap:6px;align-items:center;min-width:215px}
 .admin-status-form .form-select{background:#1b2127;border-color:var(--line);color:var(--text);font-size:11px}
+.admin-slider-box{margin-bottom:16px;padding:15px 16px;border:1px solid var(--line);border-radius:16px;background:#1b2127}
+.admin-slider-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.admin-slider-head strong{font-size:12px}
+.admin-slider-head span{font-size:11px;color:var(--accent)}
+.admin-slider-list{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}
+.admin-slider-list span{padding:5px 10px;border:1px solid rgba(255,108,47,.3);border-radius:999px;background:rgba(255,108,47,.1);font-size:11px;color:#ffd0b8}
+.admin-slider-list small{font-size:11px;color:var(--muted)}
+.admin-slider-box p{margin:0;font-size:10px;color:var(--muted)}
+.admin-slider-form{margin:0}
+.admin-slider-form button[disabled]{opacity:.45;cursor:not-allowed}
 @media(max-width:1000px){.admin-stats{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -121,10 +121,33 @@ if (isset($_POST['save_user'])) {
     }
 }
 
+if (isset($_POST['toggle_slider'])) {
+    $product_id = (int) $_POST['product_id'];
+    $product = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM products WHERE id = $product_id"));
+    if (!$product) {
+        $error = 'محصول پیدا نشد.';
+    } else {
+        $exists = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM slider WHERE product_id = $product_id"));
+        if ($exists) {
+            mysqli_query($conn, "DELETE FROM slider WHERE product_id = $product_id");
+            $message = 'محصول از اسلایدر حذف شد.';
+        } else {
+            $count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) AS total FROM slider"));
+            if ($count['total'] >= 5) {
+                $error = 'حداکثر ۵ محصول می‌تواند در اسلایدر باشد.';
+            } else {
+                mysqli_query($conn, "INSERT INTO slider (product_id) VALUES ($product_id)");
+                $message = 'محصول به اسلایدر اضافه شد.';
+            }
+        }
+    }
+}
+
 if (isset($_POST['delete_type'])) {
     $delete_type = $_POST['delete_type'];
     $delete_id = (int) $_POST['delete_id'];
     if ($delete_type == 'product') {
+        mysqli_query($conn, "DELETE FROM slider WHERE product_id = $delete_id");
         mysqli_query($conn, "DELETE FROM products WHERE id = $delete_id");
         $message = 'محصول حذف شد.';
     }
@@ -187,6 +210,14 @@ $orders = array();
 $orders_result = mysqli_query($conn, "SELECT * FROM orders ORDER BY id DESC");
 while ($order_row = mysqli_fetch_assoc($orders_result)) {
     $orders[] = $order_row;
+}
+
+$slider_products = array();
+$slider_ids = array();
+$slider_result = mysqli_query($conn, "SELECT products.* FROM slider JOIN products ON slider.product_id = products.id ORDER BY products.id");
+while ($slider_row = mysqli_fetch_assoc($slider_result)) {
+    $slider_products[] = $slider_row;
+    $slider_ids[] = $slider_row['id'];
 }
 
 $titles = array('dashboard' => 'داشبورد', 'products' => 'مدیریت محصولات', 'orders' => 'مدیریت سفارش‌ها', 'users' => 'مدیریت کاربران', 'messages' => 'پیام‌های کاربران');
@@ -314,9 +345,19 @@ $title = $titles[$page];
                 <button class="admin-btn primary" type="button" data-new-product>＋ محصول جدید</button>
               </div>
             </div>
+            <div class="admin-slider-box">
+              <div class="admin-slider-head"><strong>محصولات اسلایدر</strong><span><?= count($slider_products) ?> از ۵ محصول</span></div>
+              <div class="admin-slider-list">
+                <?php foreach ($slider_products as $slider_product) { ?>
+                  <span><?= htmlspecialchars($slider_product['name'], ENT_QUOTES, 'UTF-8') ?></span>
+                <?php } ?>
+                <?php if (count($slider_products) == 0) { ?><small>هنوز محصولی برای اسلایدر انتخاب نشده است.</small><?php } ?>
+              </div>
+              <p>از ستون «اسلایدر» محصولات را انتخاب یا حذف کن. حداکثر ۵ محصول.</p>
+            </div>
             <div class="admin-table-wrap">
               <table class="admin-table">
-                <thead><tr><th>محصول</th><th>دسته</th><th>قیمت</th><th>موجودی</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+                <thead><tr><th>محصول</th><th>دسته</th><th>قیمت</th><th>موجودی</th><th>وضعیت</th><th>اسلایدر</th><th>عملیات</th></tr></thead>
                 <tbody>
                   <?php foreach ($products as $product) { ?>
                     <tr>
@@ -326,6 +367,20 @@ $title = $titles[$page];
                       <td><?= $product['stock'] ?></td>
                       <td><span class="admin-badge <?= $product['stock'] > 0 ? 'ok' : 'off' ?>"><?= $product['stock'] > 0 ? 'فعال' : 'ناموجود' ?></span></td>
                       <td>
+                        <form method="post" action="admin.php" class="admin-slider-form">
+                          <input type="hidden" name="page" value="products">
+                          <input type="hidden" name="toggle_slider" value="1">
+                          <input type="hidden" name="product_id" value="<?= $product['id'] ?>">
+                          <?php if (in_array($product['id'], $slider_ids)): ?>
+                            <button class="admin-btn small danger" type="submit">حذف از اسلایدر</button>
+                          <?php elseif (count($slider_products) >= 5): ?>
+                            <button class="admin-btn small" type="button" disabled>ظرفیت پر است</button>
+                          <?php else: ?>
+                            <button class="admin-btn small" type="submit">افزودن به اسلایدر</button>
+                          <?php endif; ?>
+                        </form>
+                      </td>
+                      <td>
                         <div class="admin-actions">
                           <button class="admin-btn small" type="button" data-edit-product="<?= $product['id'] ?>">ویرایش</button>
                           <button class="admin-btn small danger" type="button" data-delete-type="product" data-delete-id="<?= $product['id'] ?>" data-delete-name="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>">حذف</button>
@@ -333,7 +388,7 @@ $title = $titles[$page];
                       </td>
                     </tr>
                   <?php } ?>
-                  <?php if (count($products) == 0) { ?><tr><td colspan="6" class="admin-empty">محصولی پیدا نشد.</td></tr><?php } ?>
+                  <?php if (count($products) == 0) { ?><tr><td colspan="7" class="admin-empty">محصولی پیدا نشد.</td></tr><?php } ?>
                 </tbody>
               </table>
             </div>

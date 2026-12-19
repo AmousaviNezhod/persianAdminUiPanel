@@ -3,7 +3,14 @@ session_start();
 require __DIR__ . '/includes/products.php';
 $categories = mysqli_query($conn, "SELECT * FROM categories ORDER BY id");
 $features = mysqli_query($conn, "SELECT * FROM features ORDER BY id");
-$featured = count($products) > 0 ? $products[0] : null;
+$slider_products = array();
+$slider_result = mysqli_query($conn, "SELECT products.* FROM slider JOIN products ON slider.product_id = products.id ORDER BY products.id");
+while ($slider_row = mysqli_fetch_assoc($slider_result)) {
+    $slider_products[] = $slider_row;
+}
+if (count($slider_products) == 0 && count($products) > 0) {
+    $slider_products[] = $products[0];
+}
 $back = urlencode($_SERVER['REQUEST_URI']);
 ?>
 <!doctype html>
@@ -36,23 +43,38 @@ $back = urlencode($_SERVER['REQUEST_URI']);
             <?php endwhile; ?>
           </div>
         </div>
-        <?php if ($featured): ?>
-          <div class="home-hero-visual">
-            <article class="home-featured">
-              <a class="home-featured-image" href="product.php?id=<?= $featured['slug'] ?>" aria-label="مشاهده <?= $featured['name'] ?>">
-                <img src="<?= $featured['image'] ?>" alt="کفش ورزشی <?= $featured['name'] ?>">
-              </a>
-              <div class="home-featured-info">
-                <div class="product-brand"><?= $featured['brand'] ?> · <?= $featured['category'] ?></div>
-                <h2><?= $featured['name'] ?></h2>
-                <div class="home-featured-foot">
-                  <div class="price"><?= $featured['price_label'] ?></div>
-                  <a class="button" href="product.php?id=<?= $featured['slug'] ?>">مشاهده <span aria-hidden="true">←</span></a>
+        <div class="home-hero-visual">
+          <div class="home-slider" data-home-slider>
+            <?php $slide_index = 0; ?>
+            <?php foreach ($slider_products as $slider_product): ?>
+              <article class="home-featured home-slide<?= $slide_index == 0 ? ' active' : '' ?>">
+                <a class="home-featured-image" href="product.php?id=<?= $slider_product['slug'] ?>" aria-label="مشاهده <?= $slider_product['name'] ?>">
+                  <img src="<?= $slider_product['image'] ?>" alt="کفش ورزشی <?= $slider_product['name'] ?>">
+                </a>
+                <div class="home-featured-info">
+                  <div class="product-brand"><?= $slider_product['brand'] ?> · <?= $slider_product['category'] ?></div>
+                  <h2><?= $slider_product['name'] ?></h2>
+                  <div class="home-featured-foot">
+                    <div class="price"><?= $slider_product['price_label'] ?></div>
+                    <a class="button" href="product.php?id=<?= $slider_product['slug'] ?>">مشاهده <span aria-hidden="true">←</span></a>
+                  </div>
                 </div>
-              </div>
-            </article>
+              </article>
+              <?php $slide_index++; ?>
+            <?php endforeach; ?>
           </div>
-        <?php endif; ?>
+          <?php if (count($slider_products) > 1): ?>
+            <div class="home-slider-controls">
+              <button type="button" data-slider-prev aria-label="محصول قبلی">‹</button>
+              <div class="home-slider-dots">
+                <?php for ($i = 0; $i < count($slider_products); $i++): ?>
+                  <button type="button" class="<?= $i == 0 ? 'active' : '' ?>" data-slider-dot="<?= $i ?>" aria-label="نمایش محصول <?= $i + 1 ?>"></button>
+                <?php endfor; ?>
+              </div>
+              <button type="button" data-slider-next aria-label="محصول بعدی">›</button>
+            </div>
+          <?php endif; ?>
+        </div>
       </div>
     </section>
 

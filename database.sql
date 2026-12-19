@@ -123,3 +123,12 @@ CREATE TABLE order_items (
     quantity INT UNSIGNED NOT NULL DEFAULT 1,
     size VARCHAR(20) NOT NULL DEFAULT ''
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS slider;
+
+CREATE TABLE slider (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    product_id INT UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO slider (product_id) VALUES (1), (2), (3);

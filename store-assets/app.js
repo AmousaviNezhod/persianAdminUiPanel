@@ -23,6 +23,32 @@
       location.href = `cart.php?add=${encodeURIComponent(addButton.dataset.detailAdd)}&quantity=${count}&size=${encodeURIComponent(size)}&back=${back}`;
     });
   };
+  const setupSlider = () => {
+    const slider = $('[data-home-slider]');
+    if (!slider) return;
+    const slides = Array.from(slider.querySelectorAll('.home-slide'));
+    const dots = Array.from(document.querySelectorAll('[data-slider-dot]'));
+    if (slides.length < 2) return;
+    let active = 0;
+    let timer;
+    const show = (index) => {
+      active = (index + slides.length) % slides.length;
+      slides.forEach((slide, position) => slide.classList.toggle('active', position === active));
+      dots.forEach((dot, position) => dot.classList.toggle('active', position === active));
+    };
+    const start = () => {
+      window.clearInterval(timer);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      timer = window.setInterval(() => show(active + 1), 6000);
+    };
+    $('[data-slider-prev]')?.addEventListener('click', () => { show(active - 1); start(); });
+    $('[data-slider-next]')?.addEventListener('click', () => { show(active + 1); start(); });
+    dots.forEach((dot, position) => dot.addEventListener('click', () => { show(position); start(); }));
+    const visual = slider.closest('.home-hero-visual');
+    visual?.addEventListener('mouseenter', () => window.clearInterval(timer));
+    visual?.addEventListener('mouseleave', start);
+    start();
+  };
   const quickModal = $('[data-quick-modal]');
   const closeQuick = () => {
     if (!quickModal) return;
@@ -124,6 +150,7 @@
   });
   document.addEventListener('DOMContentLoaded', () => {
     const nav = document.body.dataset.page; document.querySelectorAll(`[data-nav="${nav}"]`).forEach((link) => link.classList.add('active'));
+    setupSlider();
     if (document.body.dataset.page === 'details') setupDetails();
     setupScrollReveal();
     document.addEventListener('keydown', (event) => {

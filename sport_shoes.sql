@@ -248,6 +248,30 @@ INSERT INTO `products` VALUES (1,'velocity-pro','Velocity Pro 2','Nike','دوی�
 UNLOCK TABLES;
 
 --
+-- Table structure for table `slider`
+--
+
+DROP TABLE IF EXISTS `slider`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `slider` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `product_id` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `slider`
+--
+
+LOCK TABLES `slider` WRITE;
+/*!40000 ALTER TABLE `slider` DISABLE KEYS */;
+INSERT INTO `slider` VALUES (1,1),(2,2),(3,3);
+/*!40000 ALTER TABLE `slider` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `users`
 --
 
@@ -285,4 +309,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-20  1:46:02
+-- Dump completed on 2026-12-20  1:50:27
