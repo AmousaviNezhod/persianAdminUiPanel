@@ -40,19 +40,12 @@ if (isset($_POST['username'])) {
 </head>
 <body data-page="login">
   <?php include __DIR__ . '/includes/header.php'; ?>
-  <main class="store-main">
-    <div class="page-heading">
-      <div class="store-container">
-        <div class="breadcrumbs"><a href="index.php">خانه</a>　/　ورود</div>
-        <h1 class="page-title">ورود به حساب</h1>
-        <p class="section-copy">برای مشاهده پنل کاربری، نام کاربری و رمز عبور خود را وارد کنید.</p>
-      </div>
-    </div>
-    <section class="store-container login-layout">
-      <form class="contact-form login-card" method="post" action="login.php">
-        <span class="eyebrow">حساب کاربری</span>
-        <h2>خوش برگشتی</h2>
-        <p class="section-copy">اطلاعات ورود شما با جدول کاربران در دیتابیس بررسی می‌شود.</p>
+  <main class="store-main auth-page">
+    <div class="auth-container">
+      <form class="auth-card" method="post" action="login.php">
+        <span class="eyebrow">خوش برگشتی</span>
+        <h1>ورود به حساب</h1>
+        <p class="auth-sub">نام کاربری و رمز عبور خود را وارد کن.</p>
         <div class="form-field">
           <label for="login-username">نام کاربری</label>
           <input class="field" id="login-username" type="text" name="username" value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>" placeholder="نام کاربری" autocomplete="username" required autofocus>
@@ -67,15 +60,7 @@ if (isset($_POST['username'])) {
         <?php } ?>
         <p class="auth-switch">حساب کاربری نداری؟ <a href="register.php">ثبت‌نام کن</a></p>
       </form>
-      <aside class="contact-card login-note">
-        <span class="eyebrow">حساب نمایشی</span>
-        <h2>برای آزمایش وارد شوید</h2>
-        <div class="contact-item"><strong>نام کاربری</strong><span>amir</span></div>
-        <div class="contact-item"><strong>رمز عبور</strong><span>123456</span></div>
-        <div class="contact-item"><strong>حساب دوم</strong><span>sara / 123456</span></div>
-        <p class="section-copy">پس از ورود، عکس و نام شما در صفحه اصلی و پنل کاربری نمایش داده می‌شود.</p>
-      </aside>
-    </section>
+    </div>
   </main>
   <?php include __DIR__ . '/includes/footer.php'; ?>
 </body>

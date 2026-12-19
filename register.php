@@ -58,42 +58,37 @@ if (isset($_POST['username'])) {
 </head>
 <body data-page="register">
   <?php include __DIR__ . '/includes/header.php'; ?>
-  <main class="store-main">
-    <div class="page-heading">
-      <div class="store-container">
-        <div class="breadcrumbs"><a href="index.php">خانه</a>　/　ثبت‌نام</div>
-        <h1 class="page-title">به Sport Shoes خوش آمدی</h1>
-        <p class="section-copy">یک حساب ساده بساز تا نام و عکس تو در صفحه اصلی و پنل کاربری نمایش داده شود.</p>
-      </div>
-    </div>
-    <section class="store-container login-layout">
-      <form class="contact-form login-card" method="post" action="register.php">
+  <main class="store-main auth-page">
+    <div class="auth-container auth-container-wide">
+      <form class="auth-card" method="post" action="register.php">
         <span class="eyebrow">عضویت در فروشگاه</span>
-        <h2>ساخت حساب جدید</h2>
-        <p class="section-copy">فیلدهای ستاره‌دار ضروری‌اند. اطلاعات ورودت را ساده و امن نگه دار.</p>
-        <div class="form-field">
-          <label for="register-name">نام و نام خانوادگی *</label>
-          <input class="field" id="register-name" type="text" name="name" value="<?= $name ?>" placeholder="نام شما" autocomplete="name" required minlength="3">
-        </div>
-        <div class="form-field">
-          <label for="register-username">نام کاربری *</label>
-          <input class="field" id="register-username" type="text" name="username" value="<?= $username ?>" placeholder="مثلاً amir" autocomplete="username" required minlength="3">
-        </div>
-        <div class="form-field">
-          <label for="register-phone">شماره تلفن *</label>
-          <input class="field" id="register-phone" type="tel" name="phone" value="<?= $phone ?>" placeholder="09121234567" pattern="09[0-9]{9}" autocomplete="tel" required>
-        </div>
-        <div class="form-field">
-          <label for="register-password">رمز عبور *</label>
-          <input class="field" id="register-password" type="password" name="password" placeholder="حداقل ۶ کاراکتر" autocomplete="new-password" required minlength="6">
-        </div>
-        <div class="form-field">
-          <label for="register-confirm">تکرار رمز عبور *</label>
-          <input class="field" id="register-confirm" type="password" name="confirm" placeholder="همان رمز را دوباره بنویس" autocomplete="new-password" required minlength="6">
-        </div>
-        <div class="form-field">
-          <label for="register-image">لینک عکس پروفایل (اختیاری)</label>
-          <input class="field" id="register-image" type="url" name="image" value="<?= $image ?>" placeholder="https://..." dir="ltr">
+        <h1>ساخت حساب جدید</h1>
+        <p class="auth-sub">فیلدهای ستاره‌دار ضروری‌اند.</p>
+        <div class="auth-grid">
+          <div class="form-field">
+            <label for="register-name">نام و نام خانوادگی *</label>
+            <input class="field" id="register-name" type="text" name="name" value="<?= $name ?>" placeholder="نام شما" autocomplete="name" required minlength="3" autofocus>
+          </div>
+          <div class="form-field">
+            <label for="register-username">نام کاربری *</label>
+            <input class="field" id="register-username" type="text" name="username" value="<?= $username ?>" placeholder="مثلاً amir" autocomplete="username" required minlength="3">
+          </div>
+          <div class="form-field">
+            <label for="register-phone">شماره تلفن *</label>
+            <input class="field" id="register-phone" type="tel" name="phone" value="<?= $phone ?>" placeholder="09121234567" pattern="09[0-9]{9}" autocomplete="tel" required>
+          </div>
+          <div class="form-field">
+            <label for="register-password">رمز عبور *</label>
+            <input class="field" id="register-password" type="password" name="password" placeholder="حداقل ۶ کاراکتر" autocomplete="new-password" required minlength="6">
+          </div>
+          <div class="form-field">
+            <label for="register-confirm">تکرار رمز عبور *</label>
+            <input class="field" id="register-confirm" type="password" name="confirm" placeholder="همان رمز را دوباره بنویس" autocomplete="new-password" required minlength="6">
+          </div>
+          <div class="form-field">
+            <label for="register-image">لینک عکس پروفایل (اختیاری)</label>
+            <input class="field" id="register-image" type="url" name="image" value="<?= $image ?>" placeholder="https://..." dir="ltr">
+          </div>
         </div>
         <button class="button" type="submit">ثبت‌نام <span aria-hidden="true">←</span></button>
         <?php if ($error != '') { ?>
@@ -101,15 +96,7 @@ if (isset($_POST['username'])) {
         <?php } ?>
         <p class="auth-switch">حساب کاربری داری؟ <a href="login.php">وارد شو</a></p>
       </form>
-      <aside class="contact-card login-note">
-        <span class="eyebrow">حساب جدید</span>
-        <h2>بعد از ثبت‌نام چه می‌شود؟</h2>
-        <div class="contact-item"><strong>پروفایل</strong><span>نام، شماره و عکس تو در پنل کاربری نمایش داده می‌شود.</span></div>
-        <div class="contact-item"><strong>ورود سریع</strong><span>بعد از ثبت‌نام مستقیم وارد فروشگاه می‌شوی.</span></div>
-        <div class="contact-item"><strong>خرید</strong><span>محصولات را ببین و به سبد خرید اضافه کن.</span></div>
-        <p class="section-copy">اگر قبلاً حساب داری، از صفحه ورود وارد شو.</p>
-      </aside>
-    </section>
+    </div>
   </main>
   <?php include __DIR__ . '/includes/footer.php'; ?>
 </body>

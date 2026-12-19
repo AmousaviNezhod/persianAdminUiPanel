@@ -1,6 +1,6 @@
-:root{--bg:#171c22;--panel:#22282f;--panel-soft:#282f37;--line:#46515b;--text:#f2f4f5;--muted:#aab3bd;--accent:#ff6c2f;--green:#76cda1;--blue:#78b7ff;--red:#ff7b7b}
+@font-face{font-family:Vazirmatn;src:url('../store-assets/fonts/Vazirmatn-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:Vazirmatn;src:url('../store-assets/fonts/Vazirmatn-Medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:Vazirmatn;src:url('../store-assets/fonts/Vazirmatn-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}:root{--bg:#171c22;--panel:#22282f;--panel-soft:#282f37;--line:#46515b;--text:#f2f4f5;--muted:#aab3bd;--accent:#ff6c2f;--green:#76cda1;--blue:#78b7ff;--red:#ff7b7b}
 *{box-sizing:border-box}
-body.admin-body,body.admin-login-body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.8}
+body.admin-body,body.admin-login-body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,Arial,sans-serif;font-size:14px;line-height:1.8}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit}
 .admin-shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
