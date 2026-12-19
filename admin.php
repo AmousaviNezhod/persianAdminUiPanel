@@ -2,67 +2,21 @@
 session_start();
 include 'includes/db.php';
 
+if (!isset($_SESSION['role'])) {
+    header('Location: login.php');
+    exit;
+}
+if ($_SESSION['role'] == 'user') {
+    header('Location: panel.php');
+    exit;
+}
+if ($_SESSION['role'] != 'admin') {
+    header('Location: login.php');
+    exit;
+}
+
 $error = '';
 $message = '';
-
-if (isset($_POST['admin_login'])) {
-    $username = trim($_POST['username']);
-    $password = $_POST['password'];
-    if ($username == '' || $password == '') {
-        $error = 'نام کاربری و رمز عبور را وارد کنید.';
-    } else {
-        $admin = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM admins WHERE username = '$username'"));
-        if ($admin && $admin['password'] == $password) {
-            $_SESSION['admin_id'] = $admin['id'];
-            $_SESSION['admin_username'] = $admin['username'];
-            header('Location: admin.php');
-            exit;
-        }
-        $error = 'نام کاربری یا رمز عبور اشتباه است.';
-    }
-}
-
-if (isset($_GET['logout'])) {
-    unset($_SESSION['admin_id']);
-    unset($_SESSION['admin_username']);
-    header('Location: admin.php');
-    exit;
-}
-
-if (!isset($_SESSION['admin_id'])) {
-?>
-<!doctype html>
-<html lang="fa" dir="rtl" data-bs-theme="dark">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ورود ادمین | Sport Shoes</title>
-  <link rel="stylesheet" href="admin/vendor/bootstrap.min.css">
-  <link rel="stylesheet" href="admin/admin.css">
-</head>
-<body class="admin-login-body">
-  <main class="admin-login-card">
-    <a class="admin-brand login-brand" href="index.php"><span class="brand-mark">S</span><span>SPORT SHOES<small>پنل مدیریت</small></span></a>
-    <span class="admin-kicker">ورود مدیریت</span>
-    <h1>ورود به پنل ادمین</h1>
-    <p>برای مدیریت محصولات، کاربران و پیام‌های فروشگاه وارد شوید.</p>
-    <form method="post" action="admin.php">
-      <input type="hidden" name="admin_login" value="1">
-      <label>نام کاربری<input class="form-control" type="text" name="username" autocomplete="username" required autofocus></label>
-      <label>رمز عبور<input class="form-control" type="password" name="password" autocomplete="current-password" required></label>
-      <button class="admin-btn primary w-100" type="submit">ورود به پنل</button>
-    </form>
-    <?php if ($error != '') { ?>
-      <div class="admin-alert error"><?= $error ?></div>
-    <?php } ?>
-    <div class="admin-login-note">حساب نمایشی: <b>admin</b> / <b>123456</b></div>
-    <a class="admin-back-link" href="index.php">بازگشت به فروشگاه ←</a>
-  </main>
-</body>
-</html>
-<?php
-    exit;
-}
 
 $page = isset($_POST['page']) ? $_POST['page'] : (isset($_GET['page']) ? $_GET['page'] : 'dashboard');
 if (!in_array($page, array('dashboard', 'products', 'users', 'messages'))) {
@@ -243,7 +197,7 @@ $title = $titles[$page];
       </nav>
       <div class="admin-sidebar-foot">
         <a href="index.php">مشاهده فروشگاه ↗</a>
-        <a href="admin.php?logout=1">خروج از پنل</a>
+        <a href="logout.php">خروج از پنل</a>
       </div>
     </aside>
     <div class="admin-main">

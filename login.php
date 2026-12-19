@@ -1,9 +1,15 @@
 <?php
 session_start();
 include 'includes/db.php';
-if (isset($_SESSION['user_id'])) {
-    header('Location: index.php');
-    exit;
+if (isset($_SESSION['role'])) {
+    if ($_SESSION['role'] == 'admin') {
+        header('Location: admin.php');
+        exit;
+    }
+    if ($_SESSION['role'] == 'user') {
+        header('Location: panel.php');
+        exit;
+    }
 }
 $username = '';
 $error = '';
@@ -13,14 +19,23 @@ if (isset($_POST['username'])) {
     if ($username == '' || $password == '') {
         $error = 'نام کاربری و رمز عبور را وارد کنید.';
     } else {
+        $admin = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM admins WHERE username = '$username'"));
+        if ($admin && $admin['password'] == $password) {
+            $_SESSION['role'] = 'admin';
+            $_SESSION['admin_id'] = $admin['id'];
+            $_SESSION['admin_username'] = $admin['username'];
+            header('Location: admin.php');
+            exit;
+        }
         $user = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM users WHERE username = '$username'"));
         if ($user && $user['password'] == $password) {
+            $_SESSION['role'] = 'user';
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['user_name'] = $user['name'];
             $_SESSION['user_username'] = $user['username'];
             $_SESSION['user_phone'] = $user['phone'];
             $_SESSION['user_image'] = $user['image'];
-            header('Location: index.php');
+            header('Location: panel.php');
             exit;
         }
         $error = 'نام کاربری یا رمز عبور اشتباه است.';
@@ -35,16 +50,14 @@ if (isset($_POST['username'])) {
   <title>ورود | Sport Shoes</title>
   <meta name="description" content="ورود به حساب کاربری Sport Shoes.">
   <link rel="stylesheet" href="store-assets/store.css">
-  <script src="store-assets/data.js" defer></script>
-  <script src="store-assets/app.js" defer></script>
 </head>
-<body data-page="login">
-  <?php include __DIR__ . '/includes/header.php'; ?>
-  <main class="store-main auth-page">
+<body class="auth-body">
+  <main class="auth-standalone">
     <div class="auth-container">
       <form class="auth-card" method="post" action="login.php">
-        <span class="eyebrow">خوش برگشتی</span>
-        <h1>ورود به حساب</h1>
+        <a class="auth-brand" href="index.php"><span class="brand-mark">S</span><span>Sport Shoes</span></a>
+        <span class="eyebrow">ورود به فروشگاه</span>
+        <h1>خوش برگشتی</h1>
         <p class="auth-sub">نام کاربری و رمز عبور خود را وارد کن.</p>
         <div class="form-field">
           <label for="login-username">نام کاربری</label>
@@ -60,8 +73,8 @@ if (isset($_POST['username'])) {
         <?php } ?>
         <p class="auth-switch">حساب کاربری نداری؟ <a href="register.php">ثبت‌نام کن</a></p>
       </form>
+      <a class="auth-back" href="index.php">بازگشت به فروشگاه <span aria-hidden="true">←</span></a>
     </div>
   </main>
-  <?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>

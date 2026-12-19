@@ -1,9 +1,15 @@
 <?php
 session_start();
 include 'includes/db.php';
-if (isset($_SESSION['user_id'])) {
-    header('Location: index.php');
-    exit;
+if (isset($_SESSION['role'])) {
+    if ($_SESSION['role'] == 'admin') {
+        header('Location: admin.php');
+        exit;
+    }
+    if ($_SESSION['role'] == 'user') {
+        header('Location: panel.php');
+        exit;
+    }
 }
 $name = '';
 $username = '';
@@ -34,12 +40,13 @@ if (isset($_POST['username'])) {
                 $image = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80';
             }
             mysqli_query($conn, "INSERT INTO users (name, username, phone, password, image) VALUES ('$name', '$username', '$phone', '$password', '$image')");
+            $_SESSION['role'] = 'user';
             $_SESSION['user_id'] = mysqli_insert_id($conn);
             $_SESSION['user_name'] = $name;
             $_SESSION['user_username'] = $username;
             $_SESSION['user_phone'] = $phone;
             $_SESSION['user_image'] = $image;
-            header('Location: index.php');
+            header('Location: panel.php');
             exit;
         }
     }
@@ -53,14 +60,12 @@ if (isset($_POST['username'])) {
   <title>ثبت‌نام | Sport Shoes</title>
   <meta name="description" content="ساخت حساب کاربری در Sport Shoes.">
   <link rel="stylesheet" href="store-assets/store.css">
-  <script src="store-assets/data.js" defer></script>
-  <script src="store-assets/app.js" defer></script>
 </head>
-<body data-page="register">
-  <?php include __DIR__ . '/includes/header.php'; ?>
-  <main class="store-main auth-page">
+<body class="auth-body">
+  <main class="auth-standalone">
     <div class="auth-container auth-container-wide">
       <form class="auth-card" method="post" action="register.php">
+        <a class="auth-brand" href="index.php"><span class="brand-mark">S</span><span>Sport Shoes</span></a>
         <span class="eyebrow">عضویت در فروشگاه</span>
         <h1>ساخت حساب جدید</h1>
         <p class="auth-sub">فیلدهای ستاره‌دار ضروری‌اند.</p>
@@ -96,8 +101,8 @@ if (isset($_POST['username'])) {
         <?php } ?>
         <p class="auth-switch">حساب کاربری داری؟ <a href="login.php">وارد شو</a></p>
       </form>
+      <a class="auth-back" href="index.php">بازگشت به فروشگاه <span aria-hidden="true">←</span></a>
     </div>
   </main>
-  <?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>

@@ -85,6 +85,23 @@
     $('[data-cart-total]').textContent = entries.length ? `جمع تقریبی: ${money(entries.reduce((sum, entry) => sum + (catalog.products.find((item) => item.id === entry.id)?.price || 0) * entry.quantity, 0))}` : '';
     catalog.updateCartCount(); drawer.setAttribute('aria-hidden', drawer.classList.contains('open') ? 'false' : 'true');
   };
+  const renderPanelCart = () => {
+    const container = $('[data-panel-cart-items]');
+    if (!container) return;
+    const entries = catalog.readCart();
+    const rows = entries.map((entry) => {
+      const product = catalog.products.find((item) => item.id === entry.id);
+      if (!product) return '';
+      return `<div class="panel-cart-item"><img src="${imageFor(product, 160)}" alt=""><div class="panel-cart-info"><strong>${product.name}</strong><span>${entry.size ? `سایز ${entry.size} · ` : ''}${new Intl.NumberFormat('fa-IR').format(entry.quantity)} عدد</span></div><b>${money(product.price * entry.quantity)}</b><button type="button" class="panel-cart-remove" data-remove-cart="${entry.id}" data-size="${entry.size || ''}" aria-label="حذف ${product.name}">×</button></div>`;
+    }).join('');
+    container.innerHTML = rows || '<div class="panel-cart-empty">سبد خریدت خالیه. از صفحه محصولات یکی انتخاب کن.</div>';
+    const totalCount = entries.reduce((sum, entry) => sum + entry.quantity, 0);
+    const totalPrice = entries.reduce((sum, entry) => sum + ((catalog.products.find((item) => item.id === entry.id)?.price || 0) * entry.quantity), 0);
+    const countEl = $('[data-panel-cart-count]');
+    if (countEl) countEl.textContent = new Intl.NumberFormat('fa-IR').format(totalCount);
+    const totalEl = $('[data-panel-cart-total]');
+    if (totalEl) totalEl.textContent = money(totalPrice);
+  };
   const notify = (message) => { const toast = $('[data-toast]'); if (!toast) return; toast.textContent = message; toast.classList.add('show'); window.clearTimeout(notify.timer); notify.timer = window.setTimeout(() => toast.classList.remove('show'), 2600); };
   const setupScrollReveal = () => {
     const targets = document.querySelectorAll('.store-main > section, .store-main > .page-heading, .product-card, .contact-card, .contact-form, .admin-card');
@@ -146,10 +163,12 @@
   document.addEventListener('DOMContentLoaded', () => {
     const nav = document.body.dataset.page; document.querySelectorAll(`[data-nav="${nav}"]`).forEach((link) => link.classList.add('active'));
     renderCart();
+    renderPanelCart();
     if (document.body.dataset.page === 'home') setupHome();
     if (document.body.dataset.page === 'details') setupDetails();
     setupScrollReveal();
     document.addEventListener('sport-shoes:cart', renderCart);
+    document.addEventListener('sport-shoes:cart', renderPanelCart);
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
       if (quickModal?.classList.contains('open')) closeQuick();

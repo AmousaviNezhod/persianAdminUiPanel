@@ -4,8 +4,9 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 require_once __DIR__ . '/products-json.php';
 $currentPage = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
-$logged_in = isset($_SESSION['user_id']);
-$is_admin = isset($_SESSION['admin_id']);
+$role = isset($_SESSION['role']) ? $_SESSION['role'] : '';
+$logged_in = $role == 'user';
+$is_admin = $role == 'admin';
 $navItems = [
     'index.php' => ['home', 'خانه'],
     'products.php' => ['products', 'محصولات'],
@@ -26,8 +27,8 @@ $navItems = [
       <button class="icon-button" type="button" data-open-cart aria-label="نمایش سبد خرید">♧<span class="cart-count" data-cart-count>۰</span></button>
       <?php if ($is_admin): ?>
         <a class="login-link admin-link" href="admin.php">پنل ادمین</a>
-      <?php endif; ?>
-      <?php if ($logged_in): ?>
+        <a class="login-link logout-link" href="logout.php">خروج</a>
+      <?php elseif ($logged_in): ?>
         <a class="user-chip" href="panel.php" aria-label="پنل کاربری <?= htmlspecialchars($_SESSION['user_name'], ENT_QUOTES, 'UTF-8') ?>">
           <img class="user-avatar" src="<?= htmlspecialchars($_SESSION['user_image'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($_SESSION['user_name'], ENT_QUOTES, 'UTF-8') ?>">
           <span><?= htmlspecialchars($_SESSION['user_name'], ENT_QUOTES, 'UTF-8') ?></span>
@@ -51,8 +52,8 @@ $navItems = [
     <?php endforeach; ?>
     <?php if ($is_admin): ?>
       <a href="admin.php" data-nav="admin"><span>پنل مدیریت</span><span class="mobile-nav-arrow" aria-hidden="true">←</span></a>
-    <?php endif; ?>
-    <?php if ($logged_in): ?>
+      <a href="logout.php"><span>خروج از حساب</span><span class="mobile-nav-arrow" aria-hidden="true">←</span></a>
+    <?php elseif ($logged_in): ?>
       <a href="panel.php" data-nav="panel"><span>پنل کاربری</span><span class="mobile-nav-arrow" aria-hidden="true">←</span></a>
       <a href="logout.php"><span>خروج از حساب</span><span class="mobile-nav-arrow" aria-hidden="true">←</span></a>
     <?php else: ?>
