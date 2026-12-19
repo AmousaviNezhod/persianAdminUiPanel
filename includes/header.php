@@ -7,6 +7,11 @@ $currentPage = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
 $role = isset($_SESSION['role']) ? $_SESSION['role'] : '';
 $logged_in = $role == 'user';
 $is_admin = $role == 'admin';
+$cart_count = 0;
+if ($logged_in) {
+    $cart_row = mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(quantity) AS total FROM cart WHERE user_id = " . (int) $_SESSION['user_id']));
+    $cart_count = $cart_row['total'] ? $cart_row['total'] : 0;
+}
 $navItems = [
     'index.php' => ['home', 'خانه'],
     'products.php' => ['products', 'محصولات'],
@@ -24,7 +29,7 @@ $navItems = [
     </div>
     <div class="store-actions">
       <a class="icon-button search-action" href="products.php#catalog-search" aria-label="جست‌وجوی محصولات">⌕</a>
-      <button class="icon-button" type="button" data-open-cart aria-label="نمایش سبد خرید">♧<span class="cart-count" data-cart-count>۰</span></button>
+      <a class="icon-button" href="<?= $logged_in ? 'panel.php#cart' : 'login.php' ?>" aria-label="سبد خرید">♧<span class="cart-count"><?= $cart_count ?></span></a>
       <?php if ($is_admin): ?>
         <a class="login-link admin-link" href="admin.php">پنل ادمین</a>
         <a class="login-link logout-link" href="logout.php">خروج</a>
@@ -63,9 +68,3 @@ $navItems = [
   </nav>
   <p class="mobile-nav-note">برای حرکت ساخته شده.</p>
 </aside>
-<button class="cart-backdrop" type="button" data-close-cart data-cart-backdrop aria-label="بستن سبد خرید" tabindex="-1"></button>
-<aside class="cart-drawer" data-cart-drawer role="dialog" aria-modal="true" aria-label="سبد خرید" aria-hidden="true">
-  <div class="cart-drawer-head"><strong>سبد خرید</strong><button class="cart-drawer-close" type="button" data-close-cart aria-label="بستن">×</button></div>
-  <div data-cart-items></div><div class="cart-total" data-cart-total></div>
-</aside>
-<div class="toast" role="status" aria-live="polite" data-toast></div>

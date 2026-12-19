@@ -41,7 +41,7 @@ $sizes = explode(',', $product['sizes']);
             <?php endforeach; ?>
           </div>
           <div class="buy-row">
-            <div class="quantity"><button type="button" data-quantity-minus aria-label="کم کردن تعداد">−</button><input data-quantity-value aria-label="تعداد" value="1" readonly><button type="button" data-quantity-plus aria-label="زیاد کردن تعداد">＋</button></div><button class="button" type="button" data-detail-add data-add-cart="<?= $product['slug'] ?>"<?= $product['stock'] ? '' : ' disabled' ?>><?= $product['stock'] ? 'افزودن به سبد خرید' : 'ناموجود' ?></button>
+            <div class="quantity"><button type="button" data-quantity-minus aria-label="کم کردن تعداد">−</button><input data-quantity-value aria-label="تعداد" value="1" readonly><button type="button" data-quantity-plus aria-label="زیاد کردن تعداد">＋</button></div><button class="button" type="button" data-detail-add="<?= $product['slug'] ?>"<?= $product['stock'] ? '' : ' disabled' ?>><?= $product['stock'] ? 'افزودن به سبد خرید' : 'ناموجود' ?></button>
           </div>
           <div class="specs">
             <div class="spec-row"><span>برند</span><span><?= $product['brand'] ?></span></div>
@@ -69,7 +69,7 @@ $sizes = explode(',', $product['sizes']);
               <div class="product-row"><div class="price"><?= $item['price_label'] ?><?php if ($item['old_price_label']): ?> <span class="old-price"><?= $item['old_price_label'] ?></span><?php endif; ?></div>
                 <div class="product-actions">
                   <button class="quick-view-button" type="button" data-quick-view="<?= $item['slug'] ?>" aria-label="مشاهده سریع <?= $item['name'] ?>">نمایش سریع</button>
-                  <button class="add-cart" type="button" data-add-cart="<?= $item['slug'] ?>" aria-label="افزودن به سبد خرید">＋</button>
+                  <a class="add-cart" href="cart.php?add=<?= $item['slug'] ?>&back=<?= urlencode($_SERVER['REQUEST_URI']) ?>" aria-label="افزودن به سبد خرید">＋</a>
                 </div></div>
             </article>
           <?php endwhile; ?>

@@ -19,7 +19,7 @@ $error = '';
 $message = '';
 
 $page = isset($_POST['page']) ? $_POST['page'] : (isset($_GET['page']) ? $_GET['page'] : 'dashboard');
-if (!in_array($page, array('dashboard', 'products', 'users', 'messages'))) {
+if (!in_array($page, array('dashboard', 'products', 'orders', 'users', 'messages'))) {
     $page = 'dashboard';
 }
 
@@ -138,7 +138,17 @@ if (isset($_POST['delete_type'])) {
     }
 }
 
+if (isset($_POST['order_status'])) {
+    $order_id = (int) $_POST['order_id'];
+    $status = $_POST['status'];
+    if ($order_id > 0 && in_array($status, array('در انتظار بررسی', 'تأیید شد', 'لغو شد'))) {
+        mysqli_query($conn, "UPDATE orders SET status='$status' WHERE id=$order_id");
+        $message = 'وضعیت سفارش به‌روز شد.';
+    }
+}
+
 $product_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) AS total FROM products"));
+$order_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) AS total FROM orders"));
 $user_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) AS total FROM users"));
 $message_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) AS total FROM messages"));
 $low_stock_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) AS total FROM products WHERE stock > 0 AND stock < 10"));
@@ -173,7 +183,13 @@ while ($message_row = mysqli_fetch_assoc($messages_result)) {
     $messages[] = $message_row;
 }
 
-$titles = array('dashboard' => 'داشبورد', 'products' => 'مدیریت محصولات', 'users' => 'مدیریت کاربران', 'messages' => 'پیام‌های کاربران');
+$orders = array();
+$orders_result = mysqli_query($conn, "SELECT * FROM orders ORDER BY id DESC");
+while ($order_row = mysqli_fetch_assoc($orders_result)) {
+    $orders[] = $order_row;
+}
+
+$titles = array('dashboard' => 'داشبورد', 'products' => 'مدیریت محصولات', 'orders' => 'مدیریت سفارش‌ها', 'users' => 'مدیریت کاربران', 'messages' => 'پیام‌های کاربران');
 $title = $titles[$page];
 ?>
 <!doctype html>
@@ -192,6 +208,7 @@ $title = $titles[$page];
       <nav class="admin-nav">
         <a class="<?= $page == 'dashboard' ? 'active' : '' ?>" href="admin.php"><span>▦</span> داشبورد</a>
         <a class="<?= $page == 'products' ? 'active' : '' ?>" href="admin.php?page=products"><span>◈</span> محصولات</a>
+        <a class="<?= $page == 'orders' ? 'active' : '' ?>" href="admin.php?page=orders"><span>▤</span> سفارش‌ها</a>
         <a class="<?= $page == 'users' ? 'active' : '' ?>" href="admin.php?page=users"><span>◉</span> کاربران</a>
         <a class="<?= $page == 'messages' ? 'active' : '' ?>" href="admin.php?page=messages"><span>✉</span> پیام‌ها</a>
       </nav>
@@ -216,9 +233,33 @@ $title = $titles[$page];
           <div class="admin-stats">
             <div class="admin-stat"><span class="admin-stat-icon">◈</span><div><span>محصولات</span><strong><?= $product_count['total'] ?></strong></div></div>
             <div class="admin-stat"><span class="admin-stat-icon green">◉</span><div><span>کاربران</span><strong><?= $user_count['total'] ?></strong></div></div>
+            <div class="admin-stat"><span class="admin-stat-icon green">▤</span><div><span>سفارش‌ها</span><strong><?= $order_count['total'] ?></strong></div></div>
             <div class="admin-stat"><span class="admin-stat-icon blue">✉</span><div><span>پیام‌ها</span><strong><?= $message_count['total'] ?></strong></div></div>
             <div class="admin-stat"><span class="admin-stat-icon red">!</span><div><span>موجودی کم</span><strong><?= $low_stock_count['total'] ?></strong></div></div>
           </div>
+          <section class="admin-card admin-orders-preview">
+            <div class="admin-card-head">
+              <div><h2>آخرین درخواست‌های خرید</h2><p>سفارش‌های ثبت‌شده کاربران برای بررسی و تماس.</p></div>
+              <a class="admin-btn ghost" href="admin.php?page=orders">همه سفارش‌ها</a>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>سفارش</th><th>مشتری</th><th>تلفن</th><th>مبلغ</th><th>وضعیت</th></tr></thead>
+                <tbody>
+                  <?php foreach (array_slice($orders, 0, 5) as $order) { ?>
+                    <tr>
+                      <td>#<?= $order['id'] ?></td>
+                      <td><?= htmlspecialchars($order['name'], ENT_QUOTES, 'UTF-8') ?></td>
+                      <td><?= htmlspecialchars($order['phone'], ENT_QUOTES, 'UTF-8') ?></td>
+                      <td><?= number_format($order['total']) ?> تومان</td>
+                      <td><span class="admin-badge <?= $order['status'] == 'تأیید شد' ? 'ok' : ($order['status'] == 'لغو شد' ? 'off' : 'wait') ?>"><?= htmlspecialchars($order['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                    </tr>
+                  <?php } ?>
+                  <?php if (count($orders) == 0) { ?><tr><td colspan="5" class="admin-empty">هنوز درخواست خریدی ثبت نشده است.</td></tr><?php } ?>
+                </tbody>
+              </table>
+            </div>
+          </section>
           <div class="admin-grid">
             <section class="admin-card">
               <div class="admin-card-head">
@@ -323,6 +364,51 @@ $title = $titles[$page];
                     </tr>
                   <?php } ?>
                   <?php if (count($users) == 0) { ?><tr><td colspan="4" class="admin-empty">هنوز کاربری ثبت نشده است.</td></tr><?php } ?>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        <?php } ?>
+
+        <?php if ($page == 'orders') { ?>
+          <section class="admin-card">
+            <div class="admin-card-head">
+              <div><h2>سفارش‌ها و درخواست‌های خرید</h2><p><?= count($orders) ?> درخواست ثبت شده است. بعد از بررسی موجودی، وضعیت را تغییر بده.</p></div>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>سفارش</th><th>مشتری</th><th>محصولات</th><th>مبلغ</th><th>وضعیت</th><th>تغییر وضعیت</th></tr></thead>
+                <tbody>
+                  <?php foreach ($orders as $order) { ?>
+                    <tr>
+                      <td>#<?= $order['id'] ?></td>
+                      <td><div class="admin-sender"><strong><?= htmlspecialchars($order['name'], ENT_QUOTES, 'UTF-8') ?></strong><span><?= htmlspecialchars($order['phone'], ENT_QUOTES, 'UTF-8') ?></span></div></td>
+                      <td>
+                        <div class="admin-order-items">
+                          <?php $order_items_result = mysqli_query($conn, "SELECT * FROM order_items WHERE order_id = " . (int) $order['id']); ?>
+                          <?php while ($order_item = mysqli_fetch_assoc($order_items_result)) { ?>
+                            <div><span><?= htmlspecialchars($order_item['name'], ENT_QUOTES, 'UTF-8') ?><?= $order_item['size'] != '' ? ' · سایز ' . htmlspecialchars($order_item['size'], ENT_QUOTES, 'UTF-8') : '' ?> × <?= $order_item['quantity'] ?></span><b><?= number_format($order_item['price'] * $order_item['quantity']) ?> تومان</b></div>
+                          <?php } ?>
+                        </div>
+                      </td>
+                      <td><?= number_format($order['total']) ?> تومان</td>
+                      <td><span class="admin-badge <?= $order['status'] == 'تأیید شد' ? 'ok' : ($order['status'] == 'لغو شد' ? 'off' : 'wait') ?>"><?= htmlspecialchars($order['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                      <td>
+                        <form class="admin-status-form" method="post" action="admin.php">
+                          <input type="hidden" name="page" value="orders">
+                          <input type="hidden" name="order_status" value="1">
+                          <input type="hidden" name="order_id" value="<?= $order['id'] ?>">
+                          <select name="status" class="form-select form-select-sm">
+                            <?php foreach (array('در انتظار بررسی', 'تأیید شد', 'لغو شد') as $status_option) { ?>
+                              <option value="<?= $status_option ?>"<?= $order['status'] == $status_option ? ' selected' : '' ?>><?= $status_option ?></option>
+                            <?php } ?>
+                          </select>
+                          <button class="admin-btn small primary" type="submit">ثبت</button>
+                        </form>
+                      </td>
+                    </tr>
+                  <?php } ?>
+                  <?php if (count($orders) == 0) { ?><tr><td colspan="6" class="admin-empty">هنوز سفارشی ثبت نشده است.</td></tr><?php } ?>
                 </tbody>
               </table>
             </div>
