@@ -40,6 +40,7 @@ if (!isset($_SESSION['user_id'])) {
           <div class="specs">
             <div class="spec-row"><span>نام و نام خانوادگی</span><span><?= htmlspecialchars($_SESSION['user_name'], ENT_QUOTES, 'UTF-8') ?></span></div>
             <div class="spec-row"><span>نام کاربری</span><span><?= htmlspecialchars($_SESSION['user_username'], ENT_QUOTES, 'UTF-8') ?></span></div>
+            <div class="spec-row"><span>شماره تلفن</span><span><?= htmlspecialchars($_SESSION['user_phone'] ?? '', ENT_QUOTES, 'UTF-8') ?></span></div>
             <div class="spec-row"><span>وضعیت حساب</span><span>فعال</span></div>
             <div class="spec-row"><span>دسترسی</span><span>کاربر فروشگاه</span></div>
           </div>

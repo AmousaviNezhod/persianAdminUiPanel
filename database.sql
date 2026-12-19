@@ -2,6 +2,8 @@ CREATE DATABASE IF NOT EXISTS sport_shoes CHARACTER SET utf8mb4 COLLATE utf8mb4_
 USE sport_shoes;
 SET NAMES utf8mb4;
 
+DROP TABLE IF EXISTS messages;
+DROP TABLE IF EXISTS admins;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS features;
 DROP TABLE IF EXISTS categories;
@@ -43,8 +45,24 @@ CREATE TABLE users (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     username VARCHAR(60) NOT NULL UNIQUE,
+    phone VARCHAR(20) NOT NULL,
     password VARCHAR(255) NOT NULL,
     image VARCHAR(500) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE messages (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(120) NOT NULL,
+    phone VARCHAR(30) NOT NULL,
+    subject VARCHAR(120) NOT NULL,
+    message TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE admins (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(60) NOT NULL UNIQUE,
+    password VARCHAR(100) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO products (slug, name, brand, category, price, old_price, price_label, old_price_label, stock, tag, image, color, sizes, description) VALUES
@@ -69,6 +87,8 @@ INSERT INTO features (icon, title, description) VALUES
 ('↺', 'بازگشت آسان', '۷ روز برای تصمیم بهتر'),
 ('✓', 'اصالت کالا', 'انتخاب‌شده با دقت');
 
-INSERT INTO users (name, username, password, image) VALUES
-('امیر موسوی نژاد', 'amir', '123456', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80'),
-('سارا احمدی', 'sara', '123456', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80');
+INSERT INTO users (name, username, phone, password, image) VALUES
+('امیر موسوی نژاد', 'amir', '09121234567', '123456', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80'),
+('سارا احمدی', 'sara', '09127654321', '123456', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80');
+
+INSERT INTO admins (username, password) VALUES ('admin', '123456');

@@ -1,12 +1,12 @@
 <?php
 session_start();
-if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
-    exit;
-}
 include 'includes/db.php';
 $product_id = $_GET['id'] ?? '';
 $product = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM products WHERE slug = '$product_id'"));
+if (!$product) {
+    header('Location: products.php');
+    exit;
+}
 $related = mysqli_query($conn, "SELECT * FROM products WHERE category = '" . $product['category'] . "' AND id != " . $product['id'] . " LIMIT 3");
 $sizes = explode(',', $product['sizes']);
 ?>
@@ -67,7 +67,10 @@ $sizes = explode(',', $product['sizes']);
               <div class="product-brand"><?= $item['brand'] ?> · <?= $item['category'] ?></div>
               <h3 class="product-name"><a href="product.php?id=<?= $item['slug'] ?>"><?= $item['name'] ?></a></h3>
               <div class="product-row"><div class="price"><?= $item['price_label'] ?><?php if ($item['old_price_label']): ?> <span class="old-price"><?= $item['old_price_label'] ?></span><?php endif; ?></div>
-                <button class="add-cart" type="button" data-add-cart="<?= $item['slug'] ?>" aria-label="افزودن به سبد خرید">＋</button></div>
+                <div class="product-actions">
+                  <button class="quick-view-button" type="button" data-quick-view="<?= $item['slug'] ?>" aria-label="مشاهده سریع <?= $item['name'] ?>">نمایش سریع</button>
+                  <button class="add-cart" type="button" data-add-cart="<?= $item['slug'] ?>" aria-label="افزودن به سبد خرید">＋</button>
+                </div></div>
             </article>
           <?php endwhile; ?>
         </div>

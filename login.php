@@ -8,18 +8,23 @@ if (isset($_SESSION['user_id'])) {
 $username = '';
 $error = '';
 if (isset($_POST['username'])) {
-    $username = $_POST['username'];
+    $username = trim($_POST['username']);
     $password = $_POST['password'];
-    $user = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM users WHERE username = '$username'"));
-    if ($user && $user['password'] == $password) {
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['user_name'] = $user['name'];
-        $_SESSION['user_username'] = $user['username'];
-        $_SESSION['user_image'] = $user['image'];
-        header('Location: index.php');
-        exit;
+    if ($username == '' || $password == '') {
+        $error = 'نام کاربری و رمز عبور را وارد کنید.';
+    } else {
+        $user = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM users WHERE username = '$username'"));
+        if ($user && $user['password'] == $password) {
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['user_name'] = $user['name'];
+            $_SESSION['user_username'] = $user['username'];
+            $_SESSION['user_phone'] = $user['phone'];
+            $_SESSION['user_image'] = $user['image'];
+            header('Location: index.php');
+            exit;
+        }
+        $error = 'نام کاربری یا رمز عبور اشتباه است.';
     }
-    $error = 'نام کاربری یا رمز عبور اشتباه است.';
 }
 ?>
 <!doctype html>
@@ -57,9 +62,10 @@ if (isset($_POST['username'])) {
           <input class="field" id="login-password" type="password" name="password" placeholder="رمز عبور" autocomplete="current-password" required>
         </div>
         <button class="button" type="submit">ورود به حساب <span aria-hidden="true">←</span></button>
-        <?php if ($error !== ''): ?>
-          <p class="form-message error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
-        <?php endif; ?>
+        <?php if ($error != '') { ?>
+          <p class="form-message error"><?= $error ?></p>
+        <?php } ?>
+        <p class="auth-switch">حساب کاربری نداری؟ <a href="register.php">ثبت‌نام کن</a></p>
       </form>
       <aside class="contact-card login-note">
         <span class="eyebrow">حساب نمایشی</span>

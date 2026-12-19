@@ -1,9 +1,5 @@
 <?php
 session_start();
-if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
-    exit;
-}
 require __DIR__ . '/includes/products.php';
 $categories = mysqli_query($conn, "SELECT * FROM categories ORDER BY id");
 $features = mysqli_query($conn, "SELECT * FROM features ORDER BY id");
@@ -77,7 +73,10 @@ $features = mysqli_query($conn, "SELECT * FROM features ORDER BY id");
             <div class="product-brand"><?= $product['brand'] ?> · <?= $product['category'] ?></div>
             <h3 class="product-name"><a href="product.php?id=<?= $product['slug'] ?>"><?= $product['name'] ?></a></h3>
             <div class="product-row"><div class="price"><?= $product['price_label'] ?></div>
-              <button class="add-cart" type="button" data-add-cart="<?= $product['slug'] ?>" aria-label="افزودن به سبد خرید">＋</button></div>
+              <div class="product-actions">
+                <button class="quick-view-button" type="button" data-quick-view="<?= $product['slug'] ?>" aria-label="مشاهده سریع <?= $product['name'] ?>">نمایش سریع</button>
+                <button class="add-cart" type="button" data-add-cart="<?= $product['slug'] ?>" aria-label="افزودن به سبد خرید">＋</button>
+              </div></div>
           </article>
         <?php endforeach; ?>
       </div>

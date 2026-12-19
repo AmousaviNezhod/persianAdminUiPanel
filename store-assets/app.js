@@ -38,6 +38,46 @@
     });
     addButton.addEventListener('click', () => { addButton.dataset.quantity = count; addButton.dataset.size = $('[data-size].active')?.dataset.size || ''; });
   };
+  const quickModal = $('[data-quick-modal]');
+  const closeQuick = () => {
+    if (!quickModal) return;
+    quickModal.classList.remove('open');
+    quickModal.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('quick-open');
+  };
+  const openQuick = (reference) => {
+    const product = catalog.products.find((item) => item.id === reference);
+    if (!product || !quickModal) return;
+    $('[data-quick-image]', quickModal).src = product.image;
+    $('[data-quick-image]', quickModal).alt = `کفش ورزشی ${product.name}`;
+    $('[data-quick-meta]', quickModal).textContent = `${product.brand} · ${product.category}`;
+    $('[data-quick-title]', quickModal).textContent = product.name;
+    $('[data-quick-desc]', quickModal).textContent = product.description;
+    $('[data-quick-color]', quickModal).textContent = `رنگ: ${product.color}`;
+    $('[data-quick-stock]', quickModal).textContent = product.stock > 0 ? `${new Intl.NumberFormat('fa-IR').format(product.stock)} جفت موجود` : 'ناموجود';
+    $('[data-quick-price]', quickModal).textContent = money(product.price);
+    $('[data-quick-link]', quickModal).href = `product.php?id=${product.id}`;
+    const sizesBox = $('[data-quick-sizes]', quickModal);
+    sizesBox.innerHTML = '';
+    product.sizes.forEach((size, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'size-option' + (index === 0 ? ' active' : '');
+      button.dataset.quickSize = size;
+      button.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
+      button.textContent = size;
+      sizesBox.appendChild(button);
+    });
+    const add = $('[data-quick-add]', quickModal);
+    add.dataset.addCart = product.id;
+    add.dataset.size = product.sizes[0] || '';
+    add.disabled = product.stock < 1;
+    add.textContent = product.stock > 0 ? 'افزودن به سبد خرید' : 'ناموجود';
+    quickModal.classList.add('open');
+    quickModal.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('quick-open');
+    window.setTimeout(() => $('.quick-close', quickModal)?.focus(), 60);
+  };
   const renderCart = () => {
     const drawer = $('[data-cart-drawer]'); const entries = catalog.readCart(); const container = $('[data-cart-items]');
     if (!drawer || !container || !$('[data-cart-total]')) { catalog.updateCartCount(); return; }
@@ -47,7 +87,7 @@
   };
   const notify = (message) => { const toast = $('[data-toast]'); if (!toast) return; toast.textContent = message; toast.classList.add('show'); window.clearTimeout(notify.timer); notify.timer = window.setTimeout(() => toast.classList.remove('show'), 2600); };
   const setupScrollReveal = () => {
-    const targets = document.querySelectorAll('.store-main > section, .store-main > .page-heading, .product-card, .contact-card, .contact-form');
+    const targets = document.querySelectorAll('.store-main > section, .store-main > .page-heading, .product-card, .contact-card, .contact-form, .admin-card');
     targets.forEach((element, index) => {
       element.classList.add('reveal-on-scroll');
       element.style.setProperty('--reveal-delay', `${Math.min(index % 3, 2) * 70}ms`);
@@ -66,16 +106,20 @@
     }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
     targets.forEach((element) => observer.observe(element));
   };
-  const setupContact = () => {
-    $('[data-contact-form]').addEventListener('submit', (event) => {
-      event.preventDefault(); const form = event.currentTarget; const message = $('[data-contact-message]');
-      if (!form.reportValidity()) { message.textContent = 'لطفاً فیلدهای مشخص‌شده را بررسی کنید.'; message.className = 'form-message error'; return; }
-      message.textContent = 'پیام شما ثبت شد. این فرم نمایشی است و اطلاعات به سرور ارسال نشده‌اند.'; message.className = 'form-message success'; form.reset();
-    });
-  };
   document.addEventListener('click', (event) => {
+    const quick = event.target.closest('[data-quick-view]');
+    if (quick) { event.preventDefault(); openQuick(quick.dataset.quickView); return; }
+    if (event.target.closest('[data-quick-close]')) { closeQuick(); return; }
+    const quickSize = event.target.closest('[data-quick-size]');
+    if (quickSize) {
+      quickModal.querySelectorAll('[data-quick-size]').forEach((item) => { item.classList.remove('active'); item.setAttribute('aria-pressed', 'false'); });
+      quickSize.classList.add('active');
+      quickSize.setAttribute('aria-pressed', 'true');
+      $('[data-quick-add]', quickModal).dataset.size = quickSize.dataset.quickSize;
+      return;
+    }
     const add = event.target.closest('[data-add-cart]');
-    if (add) { event.preventDefault(); const reference = add.dataset.addCart; const id = reference.includes('?') ? new URL(reference, location.href).searchParams.get('id') : reference; const success = catalog.addToCart(id, Number(add.dataset.quantity || 1), add.dataset.size || null); renderCart(); notify(success ? 'به سبد خرید اضافه شد.' : 'این محصول در حال حاضر موجود نیست.'); }
+    if (add) { event.preventDefault(); const reference = add.dataset.addCart; const id = reference.includes('?') ? new URL(reference, location.href).searchParams.get('id') : reference; const success = catalog.addToCart(id, Number(add.dataset.quantity || 1), add.dataset.size || null); renderCart(); notify(success ? 'به سبد خرید اضافه شد.' : 'این محصول در حال حاضر موجود نیست.'); if (add.closest('[data-quick-modal]')) closeQuick(); }
     if (event.target.closest('[data-open-cart]')) { const drawer = $('[data-cart-drawer]'); if (!drawer) return; drawer.classList.add('open'); document.documentElement.classList.add('cart-open'); $('[data-cart-backdrop]')?.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); renderCart(); $('[data-close-cart].cart-drawer-close')?.focus(); }
     if (event.target.closest('[data-close-cart]')) { $('[data-cart-drawer]')?.classList.remove('open'); document.documentElement.classList.remove('cart-open'); $('[data-cart-backdrop]')?.classList.remove('open'); $('[data-cart-drawer]')?.setAttribute('aria-hidden', 'true'); $('[data-open-cart]')?.focus(); }
     const remove = event.target.closest('[data-remove-cart]');
@@ -104,9 +148,13 @@
     renderCart();
     if (document.body.dataset.page === 'home') setupHome();
     if (document.body.dataset.page === 'details') setupDetails();
-    if (document.body.dataset.page === 'contact') setupContact();
     setupScrollReveal();
     document.addEventListener('sport-shoes:cart', renderCart);
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { if ($('[data-cart-drawer]')?.classList.contains('open')) { $('[data-cart-drawer]')?.classList.remove('open'); document.documentElement.classList.remove('cart-open'); $('[data-cart-backdrop]')?.classList.remove('open'); $('[data-cart-drawer]')?.setAttribute('aria-hidden', 'true'); $('[data-open-cart]')?.focus(); } if ($('[data-mobile-drawer]')?.classList.contains('open')) { $('[data-mobile-drawer]')?.classList.remove('open'); $('[data-mobile-drawer]')?.setAttribute('aria-hidden', 'true'); $('[data-mobile-menu-backdrop]')?.classList.remove('open'); $('[data-mobile-menu]')?.focus(); } } });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (quickModal?.classList.contains('open')) closeQuick();
+      if ($('[data-cart-drawer]')?.classList.contains('open')) { $('[data-cart-drawer]')?.classList.remove('open'); document.documentElement.classList.remove('cart-open'); $('[data-cart-backdrop]')?.classList.remove('open'); $('[data-cart-drawer]')?.setAttribute('aria-hidden', 'true'); $('[data-open-cart]')?.focus(); }
+      if ($('[data-mobile-drawer]')?.classList.contains('open')) { $('[data-mobile-drawer]')?.classList.remove('open'); $('[data-mobile-drawer]')?.setAttribute('aria-hidden', 'true'); $('[data-mobile-menu-backdrop]')?.classList.remove('open'); $('[data-mobile-menu]')?.focus(); }
+    });
   });
 })();

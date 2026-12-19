@@ -16,6 +16,24 @@
       </div>
     </div>
     <div class="footer-bottom"><span>© ۱۴۰۵ Sport Shoes · تمامی حقوق محفوظ است.</span><span>حریم خصوصی　 ·　 شرایط استفاده</span></div>
-    <aside class="hosting-note" aria-label="نکات امنیت و استقرار"><strong>نکتهٔ امنیت و استقرار</strong><p>در هاست اشتراکی، PHP با دسترسی حساب cPanel اجرا می‌شود و ایزولاسیون کرنل یا Docker وجود ندارد؛ فقط کد مطمئن و بازبینی‌شده را بارگذاری کنید. برای نصب در زیرمسیرهایی مانند <code>/x/</code> از نشانی نسبی منابع (مثل <code>assets/...</code>) یا تگ <code>&lt;base href="/x/"&gt;</code> استفاده کنید؛ نشانی ریشه‌ای مثل <code>/assets/...</code> به ریشهٔ هاست اشاره می‌کند.</p></aside>
   </div>
 </footer>
+<div class="quick-modal" data-quick-modal aria-hidden="true">
+  <button class="quick-backdrop" type="button" data-quick-close aria-label="بستن نمایش سریع"></button>
+  <div class="quick-dialog" role="dialog" aria-modal="true" aria-labelledby="quick-title">
+    <button class="quick-close" type="button" data-quick-close aria-label="بستن">×</button>
+    <div class="quick-photo"><img data-quick-image alt=""></div>
+    <div class="quick-info">
+      <div class="product-brand" data-quick-meta></div>
+      <h2 id="quick-title" data-quick-title></h2>
+      <p data-quick-desc></p>
+      <div class="quick-specs"><span data-quick-color></span><span data-quick-stock></span></div>
+      <div class="quick-sizes" data-quick-sizes></div>
+      <div class="quick-buy">
+        <div class="price" data-quick-price></div>
+        <button class="button" type="button" data-quick-add>افزودن به سبد خرید</button>
+      </div>
+      <a class="text-link" data-quick-link href="products.php">مشاهده جزئیات کامل ←</a>
+    </div>
+  </div>
+</div>
