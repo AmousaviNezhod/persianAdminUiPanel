@@ -3,13 +3,11 @@ session_start();
 include 'includes/db.php';
 if (isset($_SESSION['role'])) {
     if ($_SESSION['role'] == 'admin') {
-        header('Location: admin.php');
+        header('Location: admin/index.php');
         exit;
     }
-    if ($_SESSION['role'] == 'user') {
-        header('Location: panel.php');
-        exit;
-    }
+    header('Location: user/index.php');
+    exit;
 }
 $username = '';
 $error = '';
@@ -19,23 +17,23 @@ if (isset($_POST['username'])) {
     if ($username == '' || $password == '') {
         $error = 'نام کاربری و رمز عبور را وارد کنید.';
     } else {
-        $admin = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM admins WHERE username = '$username'"));
-        if ($admin && $admin['password'] == $password) {
+        $admin = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM admins WHERE username = '$username' AND password = '$password'"));
+        if ($admin) {
             $_SESSION['role'] = 'admin';
             $_SESSION['admin_id'] = $admin['id'];
             $_SESSION['admin_username'] = $admin['username'];
-            header('Location: admin.php');
+            header('Location: admin/index.php');
             exit;
         }
-        $user = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM users WHERE username = '$username'"));
-        if ($user && $user['password'] == $password) {
+        $user = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM users WHERE username = '$username' AND password = '$password'"));
+        if ($user) {
             $_SESSION['role'] = 'user';
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['user_name'] = $user['name'];
             $_SESSION['user_username'] = $user['username'];
             $_SESSION['user_phone'] = $user['phone'];
             $_SESSION['user_image'] = $user['image'];
-            header('Location: panel.php');
+            header('Location: user/index.php');
             exit;
         }
         $error = 'نام کاربری یا رمز عبور اشتباه است.';
@@ -61,7 +59,7 @@ if (isset($_POST['username'])) {
         <p class="auth-sub">نام کاربری و رمز عبور خود را وارد کن.</p>
         <div class="form-field">
           <label for="login-username">نام کاربری</label>
-          <input class="field" id="login-username" type="text" name="username" value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>" placeholder="نام کاربری" autocomplete="username" required autofocus>
+          <input class="field" id="login-username" type="text" name="username" value="<?= htmlspecialchars($username) ?>" placeholder="نام کاربری" autocomplete="username" required autofocus>
         </div>
         <div class="form-field">
           <label for="login-password">رمز عبور</label>

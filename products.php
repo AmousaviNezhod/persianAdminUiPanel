@@ -86,7 +86,7 @@ while ($category_row = mysqli_fetch_assoc($categories_result)) {
                 <div class="price"><?= $product['price_label'] ?><?php if ($product['old_price_label']) { ?> <span class="old-price"><?= $product['old_price_label'] ?></span><?php } ?></div>
                 <div class="product-actions">
                   <button class="quick-view-button" type="button" data-quick-view="<?= $product['slug'] ?>" aria-label="مشاهده سریع <?= $product['name'] ?>">نمایش سریع</button>
-                  <a class="add-cart" href="cart.php?add=<?= $product['slug'] ?>&back=<?= urlencode($_SERVER['REQUEST_URI']) ?>" aria-label="افزودن به سبد خرید">＋</a>
+                  <a class="add-cart" href="cart/add.php?slug=<?= $product['slug'] ?>&back=<?= urlencode($_SERVER['REQUEST_URI']) ?>" aria-label="افزودن به سبد خرید">＋</a>
                 </div>
               </div>
             </article>

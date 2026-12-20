@@ -2,14 +2,14 @@
   <div class="store-container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a href="index.php" class="store-brand"><span class="brand-mark">S</span> Sport Shoes</a>
+        <a href="<?= $prefix ?>index.php" class="store-brand"><span class="brand-mark">S</span> Sport Shoes</a>
         <p>کفش‌هایی برای حرکت روزمره، تمرین جدی و مسیرهایی که هنوز نرفته‌ایم.</p>
       </div>
       <div class="footer-col">
-        <h3>فروشگاه</h3><a href="products.php">همه محصولات</a><a href="products.php?category=دویدن">کفش دویدن</a><a href="products.php?category=روزمره">روزمره</a>
+        <h3>فروشگاه</h3><a href="<?= $prefix ?>products.php">همه محصولات</a><a href="<?= $prefix ?>products.php?category=دویدن">کفش دویدن</a><a href="<?= $prefix ?>products.php?category=روزمره">روزمره</a>
       </div>
       <div class="footer-col">
-        <h3>راهنما</h3><a href="about.php">درباره Sport Shoes</a><a href="contact.php">ارتباط با ما</a><a href="contact.php">راهنمای سایز</a>
+        <h3>راهنما</h3><a href="<?= $prefix ?>about.php">درباره Sport Shoes</a><a href="<?= $prefix ?>contact.php">ارتباط با ما</a><a href="<?= $prefix ?>contact.php">راهنمای سایز</a>
       </div>
       <div class="footer-col">
         <h3>در تماس باشیم</h3><p>۰۲۱ ـ ۸۸۴۲ ۱۹۶۰</p><p>hello@sportshoes.example</p><p>تهران، خیابان سهروردی شمالی</p>
@@ -33,7 +33,7 @@
         <div class="price" data-quick-price></div>
         <button class="button" type="button" data-quick-add>افزودن به سبد خرید</button>
       </div>
-      <a class="text-link" data-quick-link href="products.php">مشاهده جزئیات کامل ←</a>
+      <a class="text-link" data-quick-link href="<?= $prefix ?>products.php">مشاهده جزئیات کامل ←</a>
     </div>
   </div>
 </div>

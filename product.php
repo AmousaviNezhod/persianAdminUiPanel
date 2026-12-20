@@ -69,7 +69,7 @@ $sizes = explode(',', $product['sizes']);
               <div class="product-row"><div class="price"><?= $item['price_label'] ?><?php if ($item['old_price_label']): ?> <span class="old-price"><?= $item['old_price_label'] ?></span><?php endif; ?></div>
                 <div class="product-actions">
                   <button class="quick-view-button" type="button" data-quick-view="<?= $item['slug'] ?>" aria-label="مشاهده سریع <?= $item['name'] ?>">نمایش سریع</button>
-                  <a class="add-cart" href="cart.php?add=<?= $item['slug'] ?>&back=<?= urlencode($_SERVER['REQUEST_URI']) ?>" aria-label="افزودن به سبد خرید">＋</a>
+                  <a class="add-cart" href="cart/add.php?slug=<?= $item['slug'] ?>&back=<?= urlencode($_SERVER['REQUEST_URI']) ?>" aria-label="افزودن به سبد خرید">＋</a>
                 </div></div>
             </article>
           <?php endwhile; ?>

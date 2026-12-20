@@ -20,7 +20,7 @@
     addButton.addEventListener('click', () => {
       const size = $('[data-size].active')?.dataset.size || '';
       const back = encodeURIComponent(location.pathname + location.search);
-      location.href = `cart.php?add=${encodeURIComponent(addButton.dataset.detailAdd)}&quantity=${count}&size=${encodeURIComponent(size)}&back=${back}`;
+      location.href = `cart/add.php?slug=${encodeURIComponent(addButton.dataset.detailAdd)}&quantity=${count}&size=${encodeURIComponent(size)}&back=${back}`;
     });
   };
   const setupSlider = () => {
@@ -126,7 +126,7 @@
       event.preventDefault();
       if (quickAdd.disabled) return;
       const back = encodeURIComponent(location.pathname + location.search);
-      location.href = `cart.php?add=${encodeURIComponent(quickAdd.dataset.product)}&quantity=1&size=${encodeURIComponent(quickAdd.dataset.size || '')}&back=${back}`;
+      location.href = `cart/add.php?slug=${encodeURIComponent(quickAdd.dataset.product)}&quantity=1&size=${encodeURIComponent(quickAdd.dataset.size || '')}&back=${back}`;
       return;
     }
     if (event.target.closest('[data-mobile-menu]')) {

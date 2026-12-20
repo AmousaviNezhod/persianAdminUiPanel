@@ -3,13 +3,11 @@ session_start();
 include 'includes/db.php';
 if (isset($_SESSION['role'])) {
     if ($_SESSION['role'] == 'admin') {
-        header('Location: admin.php');
+        header('Location: admin/index.php');
         exit;
     }
-    if ($_SESSION['role'] == 'user') {
-        header('Location: panel.php');
-        exit;
-    }
+    header('Location: user/index.php');
+    exit;
 }
 $name = '';
 $username = '';
@@ -46,7 +44,7 @@ if (isset($_POST['username'])) {
             $_SESSION['user_username'] = $username;
             $_SESSION['user_phone'] = $phone;
             $_SESSION['user_image'] = $image;
-            header('Location: panel.php');
+            header('Location: user/index.php');
             exit;
         }
     }
@@ -72,15 +70,15 @@ if (isset($_POST['username'])) {
         <div class="auth-grid">
           <div class="form-field">
             <label for="register-name">نام و نام خانوادگی *</label>
-            <input class="field" id="register-name" type="text" name="name" value="<?= $name ?>" placeholder="نام شما" autocomplete="name" required minlength="3" autofocus>
+            <input class="field" id="register-name" type="text" name="name" value="<?= htmlspecialchars($name) ?>" placeholder="نام شما" autocomplete="name" required minlength="3" autofocus>
           </div>
           <div class="form-field">
             <label for="register-username">نام کاربری *</label>
-            <input class="field" id="register-username" type="text" name="username" value="<?= $username ?>" placeholder="مثلاً amir" autocomplete="username" required minlength="3">
+            <input class="field" id="register-username" type="text" name="username" value="<?= htmlspecialchars($username) ?>" placeholder="مثلاً amir" autocomplete="username" required minlength="3">
           </div>
           <div class="form-field">
             <label for="register-phone">شماره تلفن *</label>
-            <input class="field" id="register-phone" type="tel" name="phone" value="<?= $phone ?>" placeholder="09121234567" pattern="09[0-9]{9}" autocomplete="tel" required>
+            <input class="field" id="register-phone" type="tel" name="phone" value="<?= htmlspecialchars($phone) ?>" placeholder="09121234567" pattern="09[0-9]{9}" autocomplete="tel" required>
           </div>
           <div class="form-field">
             <label for="register-password">رمز عبور *</label>
@@ -92,7 +90,7 @@ if (isset($_POST['username'])) {
           </div>
           <div class="form-field">
             <label for="register-image">لینک عکس پروفایل (اختیاری)</label>
-            <input class="field" id="register-image" type="url" name="image" value="<?= $image ?>" placeholder="https://..." dir="ltr">
+            <input class="field" id="register-image" type="url" name="image" value="<?= htmlspecialchars($image) ?>" placeholder="https://..." dir="ltr">
           </div>
         </div>
         <button class="button" type="submit">ثبت‌نام <span aria-hidden="true">←</span></button>

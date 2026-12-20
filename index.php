@@ -81,13 +81,13 @@ $back = urlencode($_SERVER['REQUEST_URI']);
     <?php if (isset($_SESSION['role']) && $_SESSION['role'] == 'user'): ?>
       <section class="store-container home-welcome" aria-label="حساب کاربری">
         <div class="home-welcome-profile">
-          <img src="<?= htmlspecialchars($_SESSION['user_image'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($_SESSION['user_name'], ENT_QUOTES, 'UTF-8') ?>">
+          <img src="<?= htmlspecialchars($_SESSION['user_image']) ?>" alt="<?= htmlspecialchars($_SESSION['user_name']) ?>">
           <div>
-            <strong><?= htmlspecialchars($_SESSION['user_name'], ENT_QUOTES, 'UTF-8') ?></strong>
+            <strong><?= htmlspecialchars($_SESSION['user_name']) ?></strong>
             <span>حسابت فعاله؛ سبد خرید و درخواست‌هایت را در داشبورد ببین.</span>
           </div>
         </div>
-        <a class="button secondary" href="panel.php">داشبورد من <span aria-hidden="true">←</span></a>
+        <a class="button secondary" href="user/index.php">داشبورد من <span aria-hidden="true">←</span></a>
       </section>
     <?php endif; ?>
 
@@ -113,7 +113,7 @@ $back = urlencode($_SERVER['REQUEST_URI']);
               <div class="product-row"><div class="price"><?= $product['price_label'] ?><?php if ($product['old_price_label']): ?> <span class="old-price"><?= $product['old_price_label'] ?></span><?php endif; ?></div>
                 <div class="product-actions">
                   <button class="quick-view-button" type="button" data-quick-view="<?= $product['slug'] ?>" aria-label="مشاهده سریع <?= $product['name'] ?>">نمایش سریع</button>
-                  <a class="add-cart" href="cart.php?add=<?= $product['slug'] ?>&back=<?= $back ?>" aria-label="افزودن به سبد خرید">＋</a>
+                  <a class="add-cart" href="cart/add.php?slug=<?= $product['slug'] ?>&back=<?= $back ?>" aria-label="افزودن به سبد خرید">＋</a>
                 </div></div>
             </article>
           <?php endforeach; ?>
